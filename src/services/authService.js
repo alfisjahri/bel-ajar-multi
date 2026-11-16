@@ -1,21 +1,7 @@
 import { pb } from '../pbClient';
 import { Toast, Swal } from './utils';
 
-export const handleLoginService = async ({ email, password, loginAttempts, setLoginAttempts, lockoutUntil, setLockoutUntil }) => {
-  if (lockoutUntil) {
-    const lockTime = new Date(lockoutUntil).getTime();
-    const now = new Date().getTime();
-    if (now < lockTime) {
-      const remainingHours = Math.ceil((lockTime - now) / (1000 * 60 * 60));
-      return Toast.fire({ icon: 'error', title: `Akses diblokir! Coba lagi ${remainingHours} jam.` });
-    } else {
-      localStorage.removeItem('lockout_until');
-      localStorage.setItem('login_attempts', '0');
-      setLockoutUntil(null);
-      setLoginAttempts(0);
-    }
-  }
-
+export const handleLoginService = async ({ email, password }) => {
   let error = null;
   try {
     await pb.collection('users').authWithPassword(email, password);
@@ -24,26 +10,9 @@ export const handleLoginService = async ({ email, password, loginAttempts, setLo
   }
 
   if (error) {
-    const newAttempts = loginAttempts + 1;
-    setLoginAttempts(newAttempts);
-    localStorage.setItem('login_attempts', newAttempts.toString());
-
-    if (newAttempts >= 3) {
-      const lockoutTime = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-      localStorage.setItem('lockout_until', lockoutTime);
-      setLockoutUntil(lockoutTime);
-      Swal.fire({
-        icon: 'error',
-        title: 'Akses Diblokir 24 Jam',
-        text: 'Login gagal 3 kali berturut-turut untuk keamanan.'
-      });
-    } else {
-      const msg = error?.data?.message || error?.message || 'Email atau password salah';
-      Toast.fire({ icon: 'error', title: `Gagal Login: ${msg} (Sisa ${3 - newAttempts}x)` });
-    }
+    const msg = error?.data?.message || error?.message || 'Email atau password salah';
+    Toast.fire({ icon: 'error', title: `Gagal Login: ${msg}` });
   } else {
-    localStorage.removeItem('login_attempts');
-    setLoginAttempts(0);
     Toast.fire({ icon: 'success', title: 'Berhasil Login!' });
   }
 };

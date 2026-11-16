@@ -1,6 +1,6 @@
 import React from 'react';
 
-const LoginScreen = ({ email, setEmail, password, setPassword, loginAttempts, lockoutUntil, handleLogin, setIsDemo }) => {
+const LoginScreen = ({ email, setEmail, password, setPassword, handleLogin, setIsDemo }) => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center p-6 font-sans">
       <div className="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-lg w-full max-w-sm border border-slate-100 dark:border-slate-700/60">
@@ -35,18 +35,11 @@ const LoginScreen = ({ email, setEmail, password, setPassword, loginAttempts, lo
             />
           </div>
 
-          {loginAttempts > 0 && loginAttempts < 3 && (
-            <p className="text-[10.5pt] text-amber-600 font-semibold text-center">⚠️ Sisa Login: {3 - loginAttempts}x</p>
-          )}
-
           <button 
             type="submit" 
-            disabled={!!lockoutUntil}
-            className={`w-full text-white py-3 rounded-xl font-bold text-[10.5pt] transition-all ${
-              lockoutUntil ? 'bg-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 shadow-md hover:shadow-lg'
-            }`}
+            className="w-full text-white py-3 rounded-xl font-bold text-[10.5pt] transition-all bg-blue-600 hover:bg-blue-700 shadow-md hover:shadow-lg"
           >
-            {lockoutUntil ? 'Akses Diblokir (24 Jam)' : 'Masuk'}
+            Masuk
           </button>
         </form>
 

@@ -35,11 +35,16 @@ function App() {
   // Mode Tab Jurnal: 'mapel' | 'wali_kelas' | 'guru_wali'
   const [jurnalMode, setJurnalMode] = useState('mapel');
 
-  // Auth & Lockout State
+  // Auth State
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loginAttempts, setLoginAttempts] = useState(() => parseInt(localStorage.getItem('login_attempts') || '0'));
-  const [lockoutUntil, setLockoutUntil] = useState(() => localStorage.getItem('lockout_until') || null);
+
+  // Bersihkan sisa kunci lockout lama (fitur blokir 3x login dihapus 16 Nov 2026)
+  // supaya perangkat guru yang sempat terkunci langsung bisa login lagi.
+  useEffect(() => {
+    localStorage.removeItem('login_attempts');
+    localStorage.removeItem('lockout_until');
+  }, []);
 
   // Profil Guru
   // Nilai teacher_sig lama yang berbentuk URL Cloudinary sengaja diabaikan:
@@ -387,10 +392,9 @@ function App() {
         <LoginScreen 
           email={email} setEmail={setEmail}
           password={password} setPassword={setPassword}
-          loginAttempts={loginAttempts} lockoutUntil={lockoutUntil}
           handleLogin={(e) => {
             e.preventDefault();
-            handleLoginService({ email, password, loginAttempts, setLoginAttempts, lockoutUntil, setLockoutUntil });
+            handleLoginService({ email, password });
           }}
           setIsDemo={setIsDemo}
         />
