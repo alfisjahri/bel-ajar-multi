@@ -86,47 +86,12 @@ export const uploadImageToCloudinary = async (fileOrBase64) => {
   }
 };
 
-// DELETE IMAGE FROM CLOUDINARY (jalur lama, dipertahankan)
-export const deleteImageFromCloudinary = async (imageUrl) => {
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const apiKey = import.meta.env.VITE_CLOUDINARY_API_KEY;
-  const apiSecret = import.meta.env.VITE_CLOUDINARY_API_SECRET;
-
-  if (!cloudName || !apiKey || !apiSecret) {
-    console.warn('Konfigurasi API Key/Secret Cloudinary belum diatur di .env. Foto akan dibiarkan.');
-    return;
-  }
-
-  try {
-    if (!imageUrl.includes('/upload/')) return;
-    const afterUpload = imageUrl.split('/upload/')[1];
-    const withoutVersion = afterUpload.replace(/^v\d+\//, '');
-    const publicId = withoutVersion.substring(0, withoutVersion.lastIndexOf('.'));
-
-    const timestamp = Math.floor(Date.now() / 1000);
-    const signatureString = `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
-
-    const data = new TextEncoder().encode(signatureString);
-    const hashBuffer = await crypto.subtle.digest('SHA-1', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const signature = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`;
-    const formData = new FormData();
-    formData.append('public_id', publicId);
-    formData.append('timestamp', timestamp);
-    formData.append('api_key', apiKey);
-    formData.append('signature', signature);
-
-    const response = await fetch(url, { method: 'POST', body: formData });
-
-    if (!response.ok) {
-      console.error('Gagal menghapus foto di Cloudinary');
-    }
-  } catch (err) {
-    console.error('Error deleting from Cloudinary:', err);
-  }
-};
+// DELETE IMAGE FROM CLOUDINARY — DINONAKTIFKAN demi keamanan.
+// Versi lama membaca VITE_CLOUDINARY_API_SECRET di kode klien: variabel
+// VITE_* ikut ter-bundle ke browser, jadi secret itu bisa diekstrak siapa
+// pun untuk menandatangani request Cloudinary (termasuk destroy).
+// Penghapusan foto lama Cloudinary dilakukan manual dari dashboard.
+export const deleteImageFromCloudinary = async () => { /* no-op aman */ };
 
 // ============================================================================
 // POCKETBASE FILES — foto jurnal & tanda tangan kini field file di record.

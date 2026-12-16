@@ -7,6 +7,14 @@ export const printHTMLReport = ({
   teacherNip, 
   signatureBase64 
 }) => {
+  // Semua nilai dari data (nama siswa/guru, judul) wajib di-escape sebelum
+  // masuk document.write jendela print same-origin (stored XSS).
+  const esc = (v) => String(v ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  const safeSignature = (typeof signatureBase64 === 'string' &&
+    (signatureBase64.startsWith('data:image/') || signatureBase64.startsWith('https://')))
+    ? signatureBase64 : '';
   // Buat jendela/pop-up khusus untuk mencetak dokumen
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
@@ -16,10 +24,10 @@ export const printHTMLReport = ({
 
   const rowsHTML = rows.map((row) => `
     <tr>
-      <td style="text-align: center;">${row[0]}</td>
-      <td style="text-align: left; font-weight: 600;">${row[1]}</td>
-      <td style="text-align: center; color: ${row[2] === 'Hadir' ? '#15803d' : '#b91c1c'}; font-weight: bold;">${row[2]}</td>
-      <td style="text-align: center;">${row[3] || '-'}</td>
+      <td style="text-align: center;">${esc(row[0])}</td>
+      <td style="text-align: left; font-weight: 600;">${esc(row[1])}</td>
+      <td style="text-align: center; color: ${row[2] === 'Hadir' ? '#15803d' : '#b91c1c'}; font-weight: bold;">${esc(row[2])}</td>
+      <td style="text-align: center;">${esc(row[3] || '-')}</td>
     </tr>
   `).join('');
 
@@ -28,7 +36,7 @@ export const printHTMLReport = ({
     <html lang="id">
     <head>
       <meta charset="UTF-8">
-      <title>${title}</title>
+      <title>${esc(title)}</title>
       <style>
         @page {
           size: A4 portrait;
@@ -119,17 +127,17 @@ export const printHTMLReport = ({
       <div class="line-double"></div>
 
       <!-- JUDUL LAPORAN -->
-      <div class="doc-title">${title}</div>
-      ${subtitle ? `<div class="doc-subtitle">${subtitle}</div>` : ''}
+      <div class="doc-title">${esc(title)}</div>
+      ${subtitle ? `<div class="doc-subtitle">${esc(subtitle)}</div>` : ''}
 
       <!-- TABEL DATA SISWA -->
       <table class="data-table">
         <thead>
           <tr>
-            <th style="width: 8%;">${headers[0]}</th>
-            <th style="width: 54%;">${headers[1]}</th>
-            <th style="width: 20%;">${headers[2]}</th>
-            <th style="width: 18%;">${headers[3]}</th>
+            <th style="width: 8%;">${esc(headers[0])}</th>
+            <th style="width: 54%;">${esc(headers[1])}</th>
+            <th style="width: 20%;">${esc(headers[2])}</th>
+            <th style="width: 18%;">${esc(headers[3])}</th>
           </tr>
         </thead>
         <tbody>
@@ -143,10 +151,10 @@ export const printHTMLReport = ({
           <div>Damai, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
           <div style="margin-bottom: 2px;">Guru Mata Pelajaran,</div>
           <div class="sig-space">
-            ${signatureBase64 ? `<img src="${signatureBase64}" class="sig-img" alt="TTD Guru" />` : '<div style="height: 40px;"></div>'}
+            ${safeSignature ? `<img src="${esc(safeSignature)}" class="sig-img" alt="TTD Guru" />` : '<div style="height: 40px;"></div>'}
           </div>
-          <div class="sig-name">${teacherName || 'NUR ALFI SYAHRI, S.P.'}</div>
-          <div class="sig-nip">NIP. ${teacherNip || '-------------------'}</div>
+          <div class="sig-name">${esc(teacherName || 'NUR ALFI SYAHRI, S.P.')}</div>
+          <div class="sig-nip">NIP. ${esc(teacherNip || '-------------------')}</div>
         </div>
       </div>
 
